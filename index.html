@@ -1,1 +1,84 @@
-
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>أدوات المتعلم الذكي</title>
+<style>
+:root{--blue:#123b68;--blue2:#1d568d;--gold:#d5a63b;--bg:#f3f6fa;--ink:#203247}
+*{box-sizing:border-box}body{margin:0;font-family:Tahoma,Arial,sans-serif;background:var(--bg);color:var(--ink);line-height:1.7}
+header{background:linear-gradient(120deg,var(--blue),var(--blue2));color:white;padding:30px 18px;text-align:center;border-bottom:5px solid var(--gold)}
+header h1{margin:0 0 8px;font-size:clamp(24px,4vw,36px)}header p{margin:0;color:#e8eef6}
+main{max-width:1100px;margin:28px auto;padding:0 16px}
+nav{display:flex;flex-wrap:wrap;gap:9px;justify-content:center;margin-bottom:22px}
+nav button,.action{border:0;border-radius:10px;padding:10px 16px;background:var(--blue);color:white;cursor:pointer;font-size:15px}
+nav button.active,nav button:hover,.action:hover{background:var(--gold);color:#172b40}
+.panel{display:none;background:white;border:1px solid #e0e7ef;border-radius:16px;padding:22px;box-shadow:0 6px 22px #193b5b12}
+.panel.active{display:block}.panel h2{color:var(--blue);margin-top:0}
+input,select,textarea{font:inherit;padding:11px;border:1px solid #cbd5e1;border-radius:9px;max-width:100%;background:white}
+input,textarea{width:100%}textarea{min-height:140px;resize:vertical}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}.row>*{flex:1;min-width:120px}
+.result{background:#f2f6fb;border-right:4px solid var(--gold);padding:12px 15px;border-radius:8px;margin-top:14px;font-weight:bold}
+.calc{max-width:440px}.calc input{font-size:23px;text-align:left;direction:ltr;margin-bottom:10px}
+.keys{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}.keys button{padding:13px 4px;border:1px solid #d9e2ec;border-radius:9px;background:#f7f9fc;font-size:18px;cursor:pointer}.keys button:hover{background:#e9f0f8}
+.task{display:flex;align-items:center;gap:10px;padding:10px;border-bottom:1px solid #edf0f4}.task span{flex:1}.task.done span{text-decoration:line-through;color:#8190a0}
+.small{font-size:13px;color:#68798c}footer{text-align:center;padding:25px;color:#68798c}
+</style>
+</head>
+<body>
+<header><h1>أدوات المتعلم الذكي</h1><p>أدوات بسيطة تساعدك على التعلم والتنظيم والإنجاز</p></header>
+<main>
+<nav>
+<button class="active" data-tab="calculator">الحاسبة الذكية</button>
+<button data-tab="converter">محول الوحدات</button>
+<button data-tab="counter">عداد الكلمات</button>
+<button data-tab="planner">منظم المذاكرة</button>
+</nav>
+<section class="panel active" id="calculator">
+<h2>الحاسبة الذكية</h2><p>أجرِ العمليات الحسابية الأساسية بسهولة.</p>
+<div class="calc"><input id="display" aria-label="شاشة الحاسبة" placeholder="0" readonly>
+<div class="keys">
+<button onclick="addCalc('7')">7</button><button onclick="addCalc('8')">8</button><button onclick="addCalc('9')">9</button><button onclick="addCalc('/')">÷</button>
+<button onclick="addCalc('4')">4</button><button onclick="addCalc('5')">5</button><button onclick="addCalc('6')">6</button><button onclick="addCalc('*')">×</button>
+<button onclick="addCalc('1')">1</button><button onclick="addCalc('2')">2</button><button onclick="addCalc('3')">3</button><button onclick="addCalc('-')">−</button>
+<button onclick="addCalc('0')">0</button><button onclick="addCalc('.')">.</button><button onclick="calculate()">=</button><button onclick="addCalc('+')">+</button>
+<button onclick="addCalc('(')">(</button><button onclick="addCalc(')')">)</button><button onclick="backCalc()">⌫</button><button onclick="clearCalc()">مسح</button>
+</div></div><div class="small">استخدم الأقواس لتحديد أولوية العمليات.</div>
+</section>
+<section class="panel" id="converter">
+<h2>محول الوحدات</h2><p>اختر نوع التحويل والوحدتين ثم أدخل القيمة.</p>
+<div class="row"><select id="kind" onchange="updateUnits()"><option value="length">الطول</option><option value="weight">الوزن</option><option value="area">المساحة</option><option value="temp">درجة الحرارة</option></select><input id="amount" type="number" value="1" oninput="convert()"></div>
+<div class="row"><select id="from" onchange="convert()"></select><select id="to" onchange="convert()"></select></div>
+<div class="result" id="conversion">النتيجة: 1</div>
+</section>
+<section class="panel" id="counter">
+<h2>عداد الكلمات والحروف</h2><p>اكتب النص أو الصقه لمعرفة إحصاءاته فورًا.</p>
+<textarea id="textInput" placeholder="ابدأ الكتابة هنا..." oninput="countText()"></textarea>
+<div class="row"><div class="result" id="words">الكلمات: 0</div><div class="result" id="chars">الأحرف: 0</div></div>
+<div class="row"><div class="result" id="noSpaces">الأحرف دون مسافات: 0</div><div class="result" id="sentences">الجمل تقريبًا: 0</div></div>
+</section>
+<section class="panel" id="planner">
+<h2>منظم جدول المذاكرة</h2><p>أضف مهامك الدراسية، وحدد اليوم، ثم تابع إنجازك.</p>
+<div class="row"><input id="taskName" placeholder="اكتب المهمة الدراسية"><select id="taskDay"><option>السبت</option><option>الأحد</option><option>الإثنين</option><option>الثلاثاء</option><option>الأربعاء</option><option>الخميس</option><option>الجمعة</option></select><button class="action" onclick="addTask()">إضافة مهمة</button></div>
+<div id="tasks"></div><p class="small">تُحفظ المهام على هذا الجهاز والمتصفح فقط.</p>
+</section>
+</main>
+<footer>© أدوات المتعلم الذكي</footer>
+<script>
+document.querySelectorAll('nav button').forEach(b=>b.addEventListener('click',()=>{document.querySelectorAll('nav button').forEach(x=>x.classList.remove('active'));document.querySelectorAll('.panel').forEach(x=>x.classList.remove('active'));b.classList.add('active');document.getElementById(b.dataset.tab).classList.add('active')}));
+const display=document.getElementById('display');function addCalc(v){display.value+=v}function clearCalc(){display.value=''}function backCalc(){display.value=display.value.slice(0,-1)}
+function calculate(){try{if(!/^[0-9+\-*/().\s]+$/.test(display.value))throw 0;let result=Function('"use strict";return ('+display.value+')')();if(!Number.isFinite(result))throw 0;display.value=String(Number(result.toFixed(10)))}catch(e){display.value='خطأ'}}
+const units={
+length:{'متر':1,'كيلومتر':1000,'سنتيمتر':.01,'ملليمتر':.001,'ميل':1609.344},
+weight:{'كيلوجرام':1,'جرام':.001,'مليجرام':.000001,'طن':1000,'رطل':.45359237},
+area:{'متر مربع':1,'كيلومتر مربع':1000000,'سنتيمتر مربع':.0001,'هكتار':10000,'فدان':4200.833},
+temp:{'مئوية':'c','فهرنهايت':'f','كلفن':'k'}};
+function updateUnits(){let u=units[document.getElementById('kind').value],a=document.getElementById('from'),b=document.getElementById('to');a.innerHTML='';b.innerHTML='';Object.keys(u).forEach((x,i)=>{a.add(new Option(x,x));b.add(new Option(x,x))});b.selectedIndex=1;convert()}
+function convert(){let k=document.getElementById('kind').value,v=Number(document.getElementById('amount').value),f=document.getElementById('from').value,t=document.getElementById('to').value;if(!Number.isFinite(v))return;let out;if(k==='temp'){let c=f==='مئوية'?v:f==='فهرنهايت'?(v-32)*5/9:v-273.15;out=t==='مئوية'?c:t==='فهرنهايت'?c*9/5+32:c+273.15}else out=v*units[k][f]/units[k][t];document.getElementById('conversion').textContent='النتيجة: '+Number(out.toFixed(6))+' '+t}
+function countText(){let s=document.getElementById('textInput').value.trim(),w=s?s.split(/\s+/).length:0;document.getElementById('words').textContent='الكلمات: '+w;document.getElementById('chars').textContent='الأحرف: '+document.getElementById('textInput').value.length;document.getElementById('noSpaces').textContent='الأحرف دون مسافات: '+document.getElementById('textInput').value.replace(/\s/g,'').length;document.getElementById('sentences').textContent='الجمل تقريبًا: '+(s?(s.match(/[.!؟?]+/g)||[]).length:0)}
+let taskList=JSON.parse(localStorage.getItem('smartLearnerTasks')||'[]');function saveTasks(){localStorage.setItem('smartLearnerTasks',JSON.stringify(taskList));renderTasks()}
+function addTask(){let n=document.getElementById('taskName').value.trim(),d=document.getElementById('taskDay').value;if(!n){alert('اكتب اسم المهمة أولًا');return}taskList.push({n,d,done:false});document.getElementById('taskName').value='';saveTasks()}
+function renderTasks(){let el=document.getElementById('tasks');el.innerHTML='';taskList.forEach((t,i)=>{let div=document.createElement('div');div.className='task'+(t.done?' done':'');let cb=document.createElement('input');cb.type='checkbox';cb.checked=t.done;cb.style.width='auto';cb.onchange=()=>{taskList[i].done=cb.checked;saveTasks()};let span=document.createElement('span');span.textContent=t.d+' — '+t.n;let del=document.createElement('button');del.textContent='حذف';del.className='action';del.onclick=()=>{taskList.splice(i,1);saveTasks()};div.append(cb,span,del);el.append(div)})}
+updateUnits();renderTasks();
+</script>
+</body></html>
